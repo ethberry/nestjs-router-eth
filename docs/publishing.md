@@ -61,4 +61,8 @@ A 401 from npmjs (`npm whoami`) means the token expired or was revoked; a 404 on
 - `ci-test.yml`: tests, started by hand. Both workflows authenticate to GitHub Packages before `npm ci`: the lockfile resolves the `@ethberry` dev packages there.
 - `manual.yml`: workflow_dispatch release with the required input `bump` (`patch` | `minor`, no default; the workflow offers no major): the manual steps above, both registries.
 
-Secrets the workflows read: `GITHUBEMAIL`, `GITHUBTOKEN`, `GITHUBUSER`, `NPM_EMAIL`, `NPM_TOKEN`, `NPM_USER`. `NPM_TOKEN` is an npmjs token that can publish `@ethberry/*`; `GITHUBTOKEN` / `GITHUBUSER` / `GITHUBEMAIL` push the release commit and publish to GitHub Packages.
+Secrets the workflows read: `GITHUBEMAIL`, `GITHUBTOKEN`, `NPM_EMAIL`, `NPM_TOKEN`, `NPM_USER`. `NPM_TOKEN` is an npmjs token that can publish `@ethberry/*`; `GITHUBTOKEN` / `GITHUBEMAIL` push the release commit and publish to GitHub Packages.
+
+Both publish steps are plain `npm publish --registry <registry>`: a failure fails the step, and success logs `+ @ethberry/nestjs-router-eth@<version>`. `package.json` `publishConfig.registry` points to GitHub Packages, so the npmjs step names its registry; the `@ethberry:registry` line the step before it appends to `.npmrc` points there too.
+
+`npm deprecate` / `npm unpublish` by hand: a user `~/.npmrc` that maps `@ethberry` to GitHub Packages wins over `--@ethberry:registry=…` on the command line for the write (the read honours the flag). Run them in a folder whose own `.npmrc` maps `@ethberry` to npmjs. Check a release on npmjs with `curl` of the tarball (`https://registry.npmjs.org/@ethberry/nestjs-router-eth/-/nestjs-router-eth-<version>.tgz`), not `npm view`, which that mapping sends to GitHub Packages.
