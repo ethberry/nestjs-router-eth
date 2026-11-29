@@ -12,12 +12,12 @@ Level 1: no dependencies on other `@ethberry/*` runtime packages. Released befor
 - Install: `npm ci` (the lockfile is committed; it resolves the `@ethberry` dev packages from GitHub Packages, so an install needs a token with `read:packages`).
 - Build: `npm run build` (`tsc`). Test: `npm run test`. Lint: `npm run lint`.
 - CI (`ci-test.yml`) on a PR: install, build, lint, test.
-- Release: `gh workflow run manual.yml --repo ethberry/nestjs-router-eth --ref main -f bump=patch|minor|major`. The workflow runs `npm version` and publishes to GitHub Packages and to npmjs (public).
+- Release: `gh workflow run manual.yml --repo ethberry/nestjs-router-eth --ref main -f bump=minor|patch` (`--ref 2.x` for this line). The workflow runs `npm version` and publishes to GitHub Packages and to npmjs (public).
 
 ## Gotchas
 
 - ESM only (`nodenext`, `.js` in relative imports). Jest runs with `NODE_OPTIONS=--experimental-vm-modules`.
-- The version is set by the release workflow (`npm version`), not by conventional commits. Choose `bump` by the change: a breaking export change is `major`.
+- The version is set by the release workflow (`npm version`), not by conventional commits. Always name `bump`: a breaking export change is `minor`, a fix is `patch`. The workflow offers no major; one would need the user's explicit yes for that release.
 - `viem` is a peer: one copy per app.
 - Dependency versions change only through Renovate.
 
