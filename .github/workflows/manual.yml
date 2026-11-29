@@ -5,7 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       bump:
-        description: "Version bump (patch or minor)"
+        description: "Version bump: patch or minor (a breaking change is a minor; no majors)"
+        required: true
         type: choice
         options:
           - patch
@@ -29,12 +30,10 @@ jobs:
           echo "@ethberry:registry=https://npm.pkg.github.com/" >> .npmrc
           echo "//npm.pkg.github.com/:_authToken=$GITHUBTOKEN" >> .npmrc
           git update-index --assume-unchanged .npmrc
-          npx npm-cli-login -u $GITHUBUSER -p $GITHUBTOKEN -e $GITHUBEMAIL -r https://npm.pkg.github.com -s @ethberry --config-path="./"
           git config --global user.name '@ethberry'
           git config --global user.email $GITHUBEMAIL
         env:
           GITHUBTOKEN: ${{ secrets.GITHUBTOKEN }}
-          GITHUBUSER: ${{ secrets.GITHUBUSER }}
           GITHUBEMAIL: ${{ secrets.GITHUBEMAIL }}
 
       - name: Authenticate GitHub Packages via npm
@@ -51,15 +50,12 @@ jobs:
         env:
           BUMP: ${{ inputs.bump }}
 
+      # plain npm publish: it fails the step on an error and logs "+ <name>@<version>" on success
+      # (JS-DevTools/npm-publish misreads npm 11's --json output and logs "already published" after publishing)
+      # the 1.x line is older than the latest major: publish it under its own dist-tag, latest stays on main
+      # (a dist-tag must not be a semver range, so not "v1")
       - name: Publish to GitHub Packages
-        uses: JS-DevTools/npm-publish@v4
-        with:
-          token: ${{ secrets.GITHUBTOKEN }}
-          registry: "https://npm.pkg.github.com"
-          ignore-scripts: true
-          # the 1.x line is older than the latest major: publish it under its own dist-tag, latest stays on main
-          # (a dist-tag must not be a semver range, so not "v1")
-          tag: release-1
+        run: npm publish --ignore-scripts --tag release-1 --registry https://npm.pkg.github.com/
 
       - name: Authenticate NPM Registry & Configure Git User
         run: |
@@ -79,13 +75,7 @@ jobs:
         run: npm whoami --registry=https://registry.npmjs.org/
 
       - name: Publish to NPM
-        uses: JS-DevTools/npm-publish@v4
-        with:
-          access: public
-          registry: "https://registry.npmjs.org"
-          token: ${{ secrets.NPM_TOKEN }}
-          ignore-scripts: true
-          tag: release-1
+        run: npm publish --ignore-scripts --access public --tag release-1 --registry https://registry.npmjs.org/
 
       - name: Git push
         run: git push --no-verify && git push --tags --no-verify
