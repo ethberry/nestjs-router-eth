@@ -14,7 +14,7 @@
   "description": "Viem transport for NestJS",
   "devDependencies": {
     "@ethberry/cross-env": "0.0.5",
-    "@ethberry/eslint-config": "5.0.13",
+    "@ethberry/eslint-config": "5.1.0",
     "@jest/globals": "30.5.2",
     "@nestjs/common": "12.5.0",
     "@nestjs/config": "12.1.1",
