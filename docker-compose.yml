@@ -26,11 +26,12 @@ services:
       - ${BASE_PATH}/besu:/var/lib/besu/data
       - ${BASE_PATH}/genesis.json:/var/lib/besu/genesis.json
       - ${BASE_PATH}/key:/var/lib/besu/key
+    # host ports from the shell, so the node runs next to another stand's Besu (set JSON_RPC_ADDR to the same HTTP port)
     ports:
-      - "8545:8545"
-      - "8546:8546"
-      - "8547:8547"
-      - "30303:30303"
+      - "${BESU_HTTP_PORT:-8545}:8545"
+      - "${BESU_WS_PORT:-8546}:8546"
+      - "${BESU_GRAPHQL_PORT:-8547}:8547"
+      - "${BESU_P2P_PORT:-30303}:30303"
     networks:
       - ethberry
 
@@ -39,7 +40,7 @@ services:
     restart: "on-failure"
     image: alethio/ethereum-lite-explorer
     environment:
-      APP_NODE_URL: "http://127.0.0.1:8545"
+      APP_NODE_URL: "http://127.0.0.1:${BESU_HTTP_PORT:-8545}"
     ports:
       - 8080:80
     depends_on:

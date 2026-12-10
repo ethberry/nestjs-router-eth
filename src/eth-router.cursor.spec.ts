@@ -32,7 +32,8 @@ const chain = defineChain({
   nativeCurrency: { name: "Besu", symbol: "BESU", decimals: 18 },
   rpcUrls: { default: { http: [rpc] } },
 });
-const publicClient = createPublicClient({ chain, transport: http(rpc) });
+// the local node makes a block a second: a receipt is polled at that pace, not at viem's default
+const publicClient = createPublicClient({ chain, transport: http(rpc), pollingInterval: 250 });
 const walletClient = createWalletClient({ chain, transport: http(rpc) });
 const account = privateKeyToAccount(process.env.PRIVATE_KEY as Hash);
 const TRANSFER = "Transfer(address,address,uint256)";
