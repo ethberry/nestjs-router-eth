@@ -2,7 +2,6 @@
 /besu
 /src
 /node_modules
-/cache
 /dist/contracts
 /tsconfig.json
 
