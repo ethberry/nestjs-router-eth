@@ -8,7 +8,7 @@ export const ethAccountProvider = {
   provide: ETH_ACCOUNT,
   inject: [ConfigService],
   useFactory: (configService: ConfigService) => {
-    const privateKey = configService.get<Hash>("PRIVATE_KEY", "0x");
+    const privateKey = configService.getOrThrow<Hash>("PRIVATE_KEY");
     return privateKeyToAccount(privateKey);
   },
 };
