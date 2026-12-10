@@ -37,6 +37,8 @@ The 1.x and 2.x lines carry the Ethereum fixes of `main`, without `viemTransport
 
 - Exact versions in `dependencies` / `devDependencies`; a range only in `peerDependencies`, one `^` range, never an OR (`^12.0.0`, not `^11.0.0 || ^12.0.0`), starting at the devDependency version it is built and tested with.
 - A library that owns shared state (React, MUI, react-hook-form, Nest, wagmi, firebase, …) or that the consuming app also installs (viem) is a peer plus an exact devDependency, never a pinned dependency: a pinned copy is a second context / DI container, or pins the app's version.
+- Types that viem already exports (`Abi`) are imported from viem, not from its own dependencies (`abitype`): a pinned copy of those would be a second one next to viem's.
+- The standalone check: `npm pack`, install the tarball into an empty folder outside the repository (npm installs the peers), compile a minimal Nest app that imports `EthRouterModule` with `skipLibCheck: false`, and run it against the local Besu until the first block event.
 
 ## Versions
 

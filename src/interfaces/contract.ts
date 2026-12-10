@@ -1,4 +1,4 @@
-import { Abi } from "abitype";
+import type { Abi } from "viem";
 
 export interface IContractOptions {
   contractType: string;
