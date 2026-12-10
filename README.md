@@ -18,7 +18,7 @@ npm i --save @ethberry/nestjs-router-eth
 - `EthRouterService`: `updateRegistry(contract)`, `getRegistry()`, `getPastEvents(registry, fromBlock, toBlock, chunkSize?)`, `getLastBlock()`, `getLastProcessedBlock()`, `listen()` (one cycle; the cron calls it).
 - Providers and tokens: `ETH_CLIENT` (a public client), `ETH_ACCOUNT` (from `PRIVATE_KEY`), `ETH_WALLET` (a wallet client that sends as `ETH_ACCOUNT` on `CHAIN_PROVIDER`, over `ethTransport()`), `CHAIN_PROVIDER` (from `RPC_URL`, `CHAIN_ID`), `ethTransport()`.
 - `BLOCK_EVENT`, `waitForConfirmation`, `delay`.
-- Types: `IContractOptions`, `ILogEvent`, `IBlockEvent`, `IEthRouterModuleOptions`.
+- Types: `IContractOptions`, `ILogEvent`, `ILogContext` (the context of a log handler, `@Ctx()`), `IBlockEvent`, `IEthRouterModuleOptions`.
 
 The router never serializes logs or event args to JSON. They hold bigints: an app that logs or stores them as JSON
 patches `BigInt.prototype.toJSON` itself.
@@ -34,7 +34,7 @@ patches `BigInt.prototype.toJSON` itself.
 @Controller()
 export class TokenController {
   @EventPattern({ contractType: "ERC20_TOKEN", eventName: "Transfer" })
-  public transfer(@Payload() event: ILogEvent<{ from: string; to: string; value: bigint }>, @Ctx() log: Log) {}
+  public transfer(@Payload() event: ILogEvent<{ from: string; to: string; value: bigint }>, @Ctx() log: ILogContext) {}
 }
 
 // once the contract is known (on start, or from a factory's Deployed handler)
