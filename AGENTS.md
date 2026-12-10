@@ -17,7 +17,8 @@ Level 1: no dependencies on other `@ethberry/*` runtime packages. Released befor
 
 ## Gotchas
 
-- ESM only (`nodenext`, `.js` in relative imports). Jest runs with `NODE_OPTIONS=--experimental-vm-modules`.
+- ESM only (`nodenext`, `.js` in relative imports).
+- Tests run on Vitest (`vitest.config.ts`): project `unit` is `npm test`, project `integration` is `npm run test:integration`. `unplugin-swc` compiles the specs, because vite's own transform cannot read Nest's parameter decorators (`@Payload`, `@Ctx`) or emit the decorator metadata Nest's DI needs. Files run one at a time: they share the local chains and their accounts.
 - The version is set by the release workflow (`npm version`), not by conventional commits. Always name `bump`: a breaking export change is `minor`, a fix is `patch`. The workflow offers no major; one would need the user's explicit yes for that release (`packages` rule).
 - `viem` is a peer: one copy per app.
 - Dependency versions change only through Renovate.

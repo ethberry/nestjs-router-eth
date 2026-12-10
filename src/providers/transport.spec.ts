@@ -1,11 +1,11 @@
-import { jest } from "@jest/globals";
 import { MethodNotSupportedRpcError } from "viem";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { ethTransport } from "./transport.js";
 
 // The node is never asked eth_fillTransaction; other methods reach it.
 describe("ethTransport", function () {
-  const fetchFn = jest.spyOn(globalThis, "fetch");
+  const fetchFn = vi.spyOn(globalThis, "fetch");
 
   afterEach(function () {
     fetchFn.mockReset();

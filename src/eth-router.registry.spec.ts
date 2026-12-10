@@ -1,4 +1,3 @@
-import { jest } from "@jest/globals";
 import { Logger } from "@nestjs/common";
 import { DiscoveryService, MetadataScanner, Reflector } from "@nestjs/core";
 import { PATTERN_METADATA } from "@nestjs/microservices/constants";
@@ -6,6 +5,7 @@ import { SchedulerRegistry } from "@nestjs/schedule";
 import { Test } from "@nestjs/testing";
 import { encodeEventTopics, pad, parseAbi } from "viem";
 import type { Hash } from "viem";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { IContractOptions, ILogEvent } from "./interfaces/index.js";
 import { ETH_CLIENT } from "./eth-router.constants.js";
@@ -99,14 +99,14 @@ const run = async (registry: IContractOptions[], logs: ITestLog[], rereadOnDeplo
   };
   const listener = new Listener();
 
-  const getLogs = jest.fn(({ address }: { address: Hash[] }) =>
+  const getLogs = vi.fn(({ address }: { address: Hash[] }) =>
     Promise.resolve(logs.filter(l => address.map(a => a.toLowerCase()).includes(l.address.toLowerCase()))),
   );
 
   const module = await Test.createTestingModule({
     providers: [
       EthRouterService,
-      { provide: Logger, useValue: { log: jest.fn(), error: jest.fn(), warn: jest.fn() } },
+      { provide: Logger, useValue: { log: vi.fn(), error: vi.fn(), warn: vi.fn() } },
       { provide: ETH_CLIENT, useValue: { getLogs } },
       { provide: DiscoveryService, useValue: { getControllers: () => [{ instance: listener }] } },
       { provide: MetadataScanner, useValue: { getAllMethodNames: () => Object.keys(patterns) } },

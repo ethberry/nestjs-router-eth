@@ -1,4 +1,3 @@
-import { jest } from "@jest/globals";
 import { Logger } from "@nestjs/common";
 import { DiscoveryService, MetadataScanner, Reflector } from "@nestjs/core";
 import { PATTERN_METADATA } from "@nestjs/microservices/constants";
@@ -6,6 +5,7 @@ import { SchedulerRegistry } from "@nestjs/schedule";
 import { Test } from "@nestjs/testing";
 import { encodeEventTopics, parseAbi } from "viem";
 import type { Hash } from "viem";
+import { describe, expect, it, vi } from "vitest";
 
 import type { IContractOptions, ILogEvent } from "./interfaces/index.js";
 import { ETH_CLIENT } from "./eth-router.constants.js";
@@ -48,13 +48,13 @@ describe("EthRouterService with a handler that throws synchronously", function (
       }
     }
     const listener = new Listener();
-    const error = jest.fn();
+    const error = vi.fn();
     const logs = [transferLog(1n, 0), transferLog(2n, 1)];
 
     const module = await Test.createTestingModule({
       providers: [
         EthRouterService,
-        { provide: Logger, useValue: { log: jest.fn(), error, warn: jest.fn() } },
+        { provide: Logger, useValue: { log: vi.fn(), error, warn: vi.fn() } },
         { provide: ETH_CLIENT, useValue: { getLogs: () => Promise.resolve(logs) } },
         { provide: DiscoveryService, useValue: { getControllers: () => [{ instance: listener }] } },
         { provide: MetadataScanner, useValue: { getAllMethodNames: () => ["onTransfer"] } },

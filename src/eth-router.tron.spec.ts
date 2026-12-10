@@ -6,6 +6,7 @@ import { CronExpression, SchedulerRegistry } from "@nestjs/schedule";
 import { createPublicClient, encodeAbiParameters, http } from "viem";
 import type { Abi, AbiParameter, Hash } from "viem";
 import { privateKeyToAccount, sign } from "viem/accounts";
+import { afterEach, describe, expect, it } from "vitest";
 
 import type { ILogEvent, IEthRouterModuleOptions } from "./interfaces/index.js";
 import { ETH_CLIENT } from "./eth-router.constants.js";

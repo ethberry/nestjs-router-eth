@@ -110,8 +110,9 @@ the logs of a contract registered during the range, a handler does not need to r
   the cycle's block event says; a failed head read gives no block event and keeps the cursor.
 - `eth-router.tron.spec.ts` (the local TRE node): a TRC-20 `Transfer` read over Tron's `/jsonrpc` is routed
   ([tron.md](tron.md)).
-- `utils/get-past-events.spec.ts` (local chain): 1, 200, 399, 400 and 401 blocks with `chunkSize` 200 are requested
-  once each, at most 200 per request; without `chunkSize`, one request.
+- `utils/get-past-events.spec.ts` (no chain: a viem client whose `custom` transport records each `eth_getLogs` range
+  and answers with no logs, so it does not depend on the chain's height): 1, 200, 399, 400 and 401 blocks with
+  `chunkSize` 200 are requested once each, at most 200 per request; without `chunkSize`, one request.
 - `eth-router.service.spec.ts`: against a local chain (`JSON_RPC_ADDR` in `.env`, `docker compose up`), the cron on:
   contracts deployed and used, then registered; the test waits until `getLastProcessedBlock()` reaches the block of the
   last transaction and expects all ten events. The cursor starts at the head when the test starts: a long-running

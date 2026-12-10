@@ -1,10 +1,10 @@
-import { jest } from "@jest/globals";
 import { Logger } from "@nestjs/common";
 import { DiscoveryService, MetadataScanner, Reflector } from "@nestjs/core";
 import { SchedulerRegistry } from "@nestjs/schedule";
 import { Test } from "@nestjs/testing";
 import { encodeEventTopics, parseAbi } from "viem";
 import type { Hash } from "viem";
+import { describe, expect, it, vi } from "vitest";
 
 import type { IContractOptions } from "./interfaces/index.js";
 import { ETH_CLIENT } from "./eth-router.constants.js";
@@ -75,7 +75,7 @@ const route = (contractType: string, eventName: string) =>
   `Handler not found for: ${JSON.stringify({ contractType, eventName })}`;
 
 const run = async (registry: IContractOptions[], logs: unknown[], debug = true) => {
-  const logger = { log: jest.fn<(message: unknown, context?: string) => void>(), error: jest.fn(), warn: jest.fn() };
+  const logger = { log: vi.fn<(message: unknown, context?: string) => void>(), error: vi.fn(), warn: vi.fn() };
   const module = await Test.createTestingModule({
     providers: [
       EthRouterService,

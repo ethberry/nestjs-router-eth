@@ -1,15 +1,33 @@
-import { jest } from "@jest/globals";
-import { config } from "dotenv";
-import { createPublicClient, http } from "viem";
+import { createPublicClient, custom, hexToBigInt } from "viem";
+import type { Hex } from "viem";
+import { describe, expect, it } from "vitest";
 
 import { getPastEvents } from "./get-past-events.js";
 
-// Chunked reading against the local chain (`JSON_RPC_ADDR`): consecutive, non-overlapping inclusive ranges of at most
-// `chunkSize` blocks, the last one ending at `toBlock`.
+// Chunked reading: consecutive, non-overlapping inclusive ranges of at most `chunkSize` blocks, the last one ending at
+// `toBlock`. The client's transport records the range of each eth_getLogs and answers with no logs, so the ranges do
+// not depend on how many blocks the local chain has.
 
-config();
+interface IGetLogsFilter {
+  fromBlock: Hex;
+  toBlock: Hex;
+}
 
-const publicClient = createPublicClient({ transport: http(process.env.JSON_RPC_ADDR) });
+const recordingClient = () => {
+  const ranges: Array<[bigint, bigint]> = [];
+  const client = createPublicClient({
+    transport: custom({
+      request: ({ method, params }: { method: string; params: [IGetLogsFilter] }) => {
+        if (method !== "eth_getLogs") {
+          throw new Error(`Unexpected ${method}`);
+        }
+        ranges.push([hexToBigInt(params[0].fromBlock), hexToBigInt(params[0].toBlock)]);
+        return Promise.resolve([]);
+      },
+    }),
+  });
+  return { client, ranges };
+};
 
 describe("getPastEvents", function () {
   it.each([
@@ -38,33 +56,18 @@ describe("getPastEvents", function () {
       ],
     ],
   ])("requests each of %s blocks once, at most 200 per request", async function (blocks, expected) {
-    const head = await publicClient.getBlockNumber();
-    const from = head - 1000n;
-    const getLogs = jest.spyOn(publicClient, "getLogs");
+    const { client, ranges } = recordingClient();
 
-    try {
-      await getPastEvents(publicClient, [], ["Transfer(address,address,uint256)"], from, from + blocks - 1n, 200);
-      const requested = getLogs.mock.calls.map(([args]) => [
-        (args!.fromBlock! as bigint) - from,
-        (args!.toBlock! as bigint) - from,
-      ]);
-      expect(requested).toEqual(expected);
-    } finally {
-      getLogs.mockRestore();
-    }
+    await getPastEvents(client, [], ["Transfer(address,address,uint256)"], 0n, blocks - 1n, 200);
+
+    expect(ranges).toEqual(expected);
   });
 
   it("requests the whole range at once without chunkSize", async function () {
-    const head = await publicClient.getBlockNumber();
-    const from = head - 1000n;
-    const getLogs = jest.spyOn(publicClient, "getLogs");
+    const { client, ranges } = recordingClient();
 
-    try {
-      await getPastEvents(publicClient, [], ["Transfer(address,address,uint256)"], from, from + 399n);
-      const requested = getLogs.mock.calls.map(([args]) => [args!.fromBlock, args!.toBlock]);
-      expect(requested).toEqual([[from, from + 399n]]);
-    } finally {
-      getLogs.mockRestore();
-    }
+    await getPastEvents(client, [], ["Transfer(address,address,uint256)"], 0n, 399n);
+
+    expect(ranges).toEqual([[0n, 399n]]);
   });
 });
