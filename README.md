@@ -25,7 +25,7 @@ patches `BigInt.prototype.toJSON` itself.
 
 ## Configuration
 
-- `RPC_URL`, `CHAIN_ID` (env, through `ConfigService`): the chain the module's client reads. `PRIVATE_KEY`: the account of `ETH_ACCOUNT`.
+- `RPC_URL`, `CHAIN_ID` (env, through `ConfigService`): the chain the module's client reads. Both are required: without one the module fails to start. `PRIVATE_KEY`: the account of `ETH_ACCOUNT`.
 - Module options (`IEthRouterModuleOptions`): `fromBlock` (where to start), `latency` (blocks to stay behind the head; 0 on chains that make blocks only on transactions), `chunkSize` (blocks per `eth_getLogs`, 0 = one request), `cron`, `debug` (also log the error of an undecodable log; the log's position is logged always).
 
 ## Example

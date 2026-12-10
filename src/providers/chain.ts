@@ -7,8 +7,8 @@ export const chainProvider = {
   provide: CHAIN_PROVIDER,
   inject: [ConfigService],
   useFactory: (configService: ConfigService): Chain => {
-    const rpcUrl = configService.get<string>("RPC_URL", "http://localhost:8545/");
-    const chainId = configService.get<string>("CHAIN_ID", "1");
+    const rpcUrl = configService.getOrThrow<string>("RPC_URL");
+    const chainId = configService.getOrThrow<string>("CHAIN_ID");
 
     return defineChain({
       id: Number(chainId),
