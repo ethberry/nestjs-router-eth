@@ -51,7 +51,7 @@ A full working setup is [eth-router.service.spec.ts](src/eth-router.service.spec
 ## Writing handlers
 
 - An event comes once per registered entry that has its address and its signature; one address may sit in several entries (a token and its `OWNABLE` entry).
-- A handler may call `updateRegistry` for a contract it learns about (a factory's `Deployed` event). The listener then reads the current range again for that contract, so its events from the same range are delivered, once.
+- A handler may call `updateRegistry` for a contract it learns about (a factory's `Deployed` event). The listener then reads the current range again for that contract, so its events from the same range are delivered, once. They come after the range's other events, so the order holds per contract, not across contracts: a log of the new contract may arrive after a later block's log of another one.
 - A handler may also call `getPastEvents` itself. That call does not wait for the handlers of its events: they run after the current handler, one at a time. Its events come in addition to the listener's own, so re-reading a new contract's range from a handler delivers those events twice; with the above, there is no need to.
 - Native coin transfers have no log and are not seen.
 - The block event (`@EventPattern({ eventName: BLOCK_EVENT })`) comes after each range is done: its logs read and their handlers finished. A cycle that reads no range sends none. Its payload is wrapped like a log event, `ILogEvent<IBlockEvent>`: `{ name: BLOCK_EVENT, args: { blockNumber, processedBlockNumber } }`.
