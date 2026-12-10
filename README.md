@@ -16,7 +16,7 @@ npm i --save @ethberry/nestjs-router-eth
 
 - `EthRouterModule` (`register` / `registerAsync` with `IEthRouterModuleOptions`), `EthRouterService`.
 - `EthRouterService`: `updateRegistry(contract)`, `getRegistry()`, `getPastEvents(registry, fromBlock, toBlock, chunkSize?)`, `getLastBlock()`, `getLastProcessedBlock()`, `listen()` (one cycle; the cron calls it).
-- Providers and tokens: `ETH_CLIENT` (a public client), `ETH_ACCOUNT` (from `PRIVATE_KEY`), `CHAIN_PROVIDER` (from `RPC_URL`, `CHAIN_ID`), `ethTransport()`.
+- Providers and tokens: `ETH_CLIENT` (a public client), `ETH_ACCOUNT` (from `PRIVATE_KEY`), `ETH_WALLET` (a wallet client that sends as `ETH_ACCOUNT` on `CHAIN_PROVIDER`, over `ethTransport()`), `CHAIN_PROVIDER` (from `RPC_URL`, `CHAIN_ID`), `ethTransport()`.
 - `BLOCK_EVENT`, `waitForConfirmation`, `delay`.
 - Types: `IContractOptions`, `ILogEvent`, `IBlockEvent`, `IEthRouterModuleOptions`.
 
@@ -25,7 +25,7 @@ patches `BigInt.prototype.toJSON` itself.
 
 ## Configuration
 
-- `RPC_URL`, `CHAIN_ID` (env, through `ConfigService`): the chain the module's client reads. Both are required: without one the module fails to start. `PRIVATE_KEY`: the account of `ETH_ACCOUNT`.
+- `RPC_URL`, `CHAIN_ID` (env, through `ConfigService`): the chain the module's client reads. Both are required: without one the module fails to start. `PRIVATE_KEY`: the account of `ETH_ACCOUNT` and `ETH_WALLET`, required by them.
 - Module options (`IEthRouterModuleOptions`): `fromBlock` (where to start), `latency` (blocks to stay behind the head; 0 on chains that make blocks only on transactions), `chunkSize` (blocks per `eth_getLogs`, 0 = one request), `cron`, `debug` (also log the error of an undecodable log; the log's position is logged always).
 
 ## Example
@@ -69,13 +69,13 @@ A full working setup is [eth-router.service.spec.ts](src/eth-router.service.spec
 
 ## Transport
 
-Build your own clients (a wallet client to send transactions) on `ethTransport()`, as the package's client is. It never asks the node `eth_fillTransaction`, which some nodes (Cosmos EVM) answer from a wrong state; viem then fills nonce, gas and fees through the plain RPC methods.
+The package's clients (`ETH_CLIENT`, `ETH_WALLET`) run on `ethTransport()`; build any other client on it too. It never asks the node `eth_fillTransaction`, which some nodes (Cosmos EVM) answer from a wrong state; viem then fills nonce, gas and fees through the plain RPC methods.
 
 ```ts
-import { createWalletClient } from "viem";
+import { createPublicClient } from "viem";
 import { ethTransport } from "@ethberry/nestjs-router-eth";
 
-const wallet = createWalletClient({ account, chain, transport: ethTransport() });
+const archive = createPublicClient({ chain, transport: ethTransport(archiveRpcUrl) });
 ```
 
 ## Tron
