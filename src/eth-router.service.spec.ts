@@ -1,5 +1,5 @@
 import { Controller, Injectable, Module } from "@nestjs/common";
-import { ConfigModule, ConfigService } from "@nestjs/config";
+import { ConfigModule } from "@nestjs/config";
 import { Test } from "@nestjs/testing";
 import { Ctx, EventPattern, Payload } from "@nestjs/microservices";
 import { CronExpression } from "@nestjs/schedule";
@@ -194,17 +194,15 @@ class TestEthController {
 @Module({
   imports: [
     EthRouterModule.registerAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
       // the cursor starts at the head when the test starts: the contracts are deployed after it, and the chain of a
       // long-running local node is too long to read from block 0 within the test
-      useFactory: async (configService: ConfigService): Promise<IEthRouterModuleOptions> => {
-        const latency = ~~configService.get<string>("LATENCY", "1");
+      useFactory: async (): Promise<IEthRouterModuleOptions> => {
         const head = await createPublicClient({ transport: http(requiredEnv("JSON_RPC_ADDR")) }).getBlockNumber({
           cacheTime: 0,
         });
         return {
-          latency: BigInt(latency),
+          // the test checks the routing, not the confirmations: one block, so it does not wait for a long latency
+          latency: 1n,
           fromBlock: head,
           debug: true,
           chunkSize: 100,
@@ -219,8 +217,7 @@ class TestEthController {
 })
 class TestEthModule {}
 
-// a test waits for its transactions' blocks on the local chain
-describe("EthServer", { timeout: 100000 }, function () {
+describe("EthServer", function () {
   let logSpyContract: MockInstance<TestEthService["logEvent"]>;
 
   let testEthService: TestEthService;
@@ -245,7 +242,9 @@ describe("EthServer", { timeout: 100000 }, function () {
     logSpyContract.mockClear();
   });
 
-  it("should receive Event", async function () {
+  // eight transactions one after another, a block a second each, then the router's read: measured at 13 s (the
+  // vitest rule's exception for tests on a real chain)
+  it("should receive Event", { timeout: 30000 }, async function () {
     const ethberry = defineChain({
       id: 10000,
       name: "Besu",
@@ -264,6 +263,8 @@ describe("EthServer", { timeout: 100000 }, function () {
     const publicClient = createPublicClient({
       chain: ethberry,
       transport: http(process.env.JSON_RPC_ADDR),
+      // the local node makes a block a second: a receipt is polled at that pace, not at viem's default
+      pollingInterval: 250,
     });
 
     const walletClient = createWalletClient({

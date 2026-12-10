@@ -113,7 +113,7 @@ the logs of a contract registered during the range, a handler does not need to r
 - `utils/get-past-events.spec.ts` (no chain: a viem client whose `custom` transport records each `eth_getLogs` range
   and answers with no logs, so it does not depend on the chain's height): 1, 200, 399, 400 and 401 blocks with
   `chunkSize` 200 are requested once each, at most 200 per request; without `chunkSize`, one request.
-- `eth-router.service.spec.ts`: against a local chain (`JSON_RPC_ADDR` in `.env`, `docker compose up`), the cron on:
+- `eth-router.service.spec.ts`: against a local chain (`JSON_RPC_ADDR` in `.env`, `docker compose up`), the cron on, a latency of one block:
   contracts deployed and used, then registered; the test waits until `getLastProcessedBlock()` reaches the block of the
   last transaction and expects all ten events. The cursor starts at the head when the test starts: a long-running
   local node has too many blocks to read from block 0 within the test.
