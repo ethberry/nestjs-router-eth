@@ -1,6 +1,7 @@
 import { createPublicClient, createWalletClient, defineChain, parseAbi } from "viem";
 import type { Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { describe, expect, it } from "vitest";
 
 import { ethTransport } from "./transport.js";
 

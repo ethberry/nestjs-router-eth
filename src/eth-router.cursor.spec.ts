@@ -8,6 +8,7 @@ import { Abi } from "abitype";
 import type { Hash, PublicClient } from "viem";
 import { createPublicClient, createWalletClient, defineChain, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import type { IBlockEvent, ILogEvent, IEthRouterModuleOptions } from "./interfaces/index.js";
 import { BLOCK_EVENT, ETH_CLIENT } from "./eth-router.constants.js";

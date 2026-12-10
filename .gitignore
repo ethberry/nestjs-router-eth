@@ -1,7 +1,7 @@
 # Project
 besu/
+cache/
 dist/
-coverage/
 
 # IDE
 .idea

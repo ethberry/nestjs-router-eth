@@ -1,4 +1,3 @@
-import { jest } from "@jest/globals";
 import { Controller, Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { Test, TestingModule } from "@nestjs/testing";
@@ -6,6 +5,8 @@ import { Ctx, EventPattern, Payload } from "@nestjs/microservices";
 import { CronExpression, SchedulerRegistry } from "@nestjs/schedule";
 import { encodeEventTopics, parseAbi } from "viem";
 import type { Hash } from "viem";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Mock } from "vitest";
 
 import type { IBlockEvent, ILogEvent, IEthRouterModuleOptions } from "./interfaces/index.js";
 import { BLOCK_EVENT, ETH_CLIENT } from "./eth-router.constants.js";
@@ -73,13 +74,13 @@ function testModule(options: IEthRouterModuleOptions, controllers: Array<typeof 
 }
 
 interface IStubClient {
-  getBlockNumber: jest.Mock<() => Promise<bigint>>;
-  getLogs: jest.Mock<() => Promise<Array<ReturnType<typeof transferLog>>>>;
+  getBlockNumber: Mock<() => Promise<bigint>>;
+  getLogs: Mock<() => Promise<Array<ReturnType<typeof transferLog>>>>;
 }
 
 const stubClient = (head: bigint, logs: Array<ReturnType<typeof transferLog>> = []): IStubClient => ({
-  getBlockNumber: jest.fn<() => Promise<bigint>>().mockResolvedValue(head),
-  getLogs: jest.fn<() => Promise<Array<ReturnType<typeof transferLog>>>>().mockResolvedValue(logs),
+  getBlockNumber: vi.fn<() => Promise<bigint>>().mockResolvedValue(head),
+  getLogs: vi.fn<() => Promise<Array<ReturnType<typeof transferLog>>>>().mockResolvedValue(logs),
 });
 
 async function createModule(

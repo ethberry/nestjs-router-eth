@@ -1,4 +1,3 @@
-import { jest } from "@jest/globals";
 import { Controller, Injectable, Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { Test } from "@nestjs/testing";
@@ -9,6 +8,8 @@ import { Abi } from "abitype";
 import type { Hash, Log } from "viem";
 import { createPublicClient, createWalletClient, defineChain, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { MockInstance } from "vitest";
 
 import { delay } from "./utils/index.js";
 import type { IContractOptions, ILogEvent, IEthRouterModuleOptions } from "./interfaces/index.js";
@@ -218,11 +219,9 @@ class TestEthController {
 })
 class TestEthModule {}
 
-describe("EthServer", function () {
-  // https://github.com/facebook/jest/issues/11543
-  jest.setTimeout(100000);
-
-  let logSpyContract: jest.Spied<any>;
+// a test waits for its transactions' blocks on the local chain
+describe("EthServer", { timeout: 100000 }, function () {
+  let logSpyContract: MockInstance<TestEthService["logEvent"]>;
 
   let testEthService: TestEthService;
 
@@ -237,7 +236,7 @@ describe("EthServer", function () {
     }).compile();
 
     testEthService = module.get<TestEthService>(TestEthService);
-    logSpyContract = jest.spyOn(testEthService, "logEvent");
+    logSpyContract = vi.spyOn(testEthService, "logEvent");
 
     await module.init();
   });
