@@ -5,14 +5,14 @@ import { Ctx, EventPattern, Payload } from "@nestjs/microservices";
 import { CronExpression } from "@nestjs/schedule";
 import { config } from "dotenv";
 import { Abi } from "abitype";
-import type { Hash, Log } from "viem";
+import type { Hash } from "viem";
 import { createPublicClient, createWalletClient, defineChain, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MockInstance } from "vitest";
 
 import { delay } from "./utils/index.js";
-import type { IContractOptions, ILogEvent, IEthRouterModuleOptions } from "./interfaces/index.js";
+import type { IContractOptions, ILogContext, ILogEvent, IEthRouterModuleOptions } from "./interfaces/index.js";
 import { EthRouterModule } from "./eth-router.module.js";
 import { EthRouterService } from "./eth-router.service.js";
 import Erc20Contract from "./contracts/ERC20Ownable.json" with { type: "json" };
@@ -110,7 +110,7 @@ class TestEthService {
       | IOwnershipTransferred
       | IExchangeSwapEvent
     >,
-    ctx: Log,
+    ctx: ILogContext,
   ): Promise<void> {
     // console.info("event", event.name);
     // console.info("args", JSON.stringify(event.args));
@@ -138,7 +138,7 @@ class TestEthController {
       eventName: "OwnershipTransferred",
     },
   ])
-  public logEvent1(@Payload() event: ILogEvent<IOwnershipTransferred>, @Ctx() ctx: Log): Promise<void> {
+  public logEvent1(@Payload() event: ILogEvent<IOwnershipTransferred>, @Ctx() ctx: ILogContext): Promise<void> {
     return this.testEthService.logEvent(event, ctx);
   }
 
@@ -146,7 +146,7 @@ class TestEthController {
     contractType: ContractType.ERC20_TOKEN,
     eventName: "Approval",
   })
-  public logEvent2(@Payload() event: ILogEvent<IERC20ApprovalEvent>, @Ctx() ctx: Log): Promise<void> {
+  public logEvent2(@Payload() event: ILogEvent<IERC20ApprovalEvent>, @Ctx() ctx: ILogContext): Promise<void> {
     return this.testEthService.logEvent(event, ctx);
   }
 
@@ -154,7 +154,7 @@ class TestEthController {
     contractType: ContractType.ERC20_TOKEN,
     eventName: "Transfer",
   })
-  public logEvent3(@Payload() event: ILogEvent<IERC20TransferEvent>, @Ctx() ctx: Log): Promise<void> {
+  public logEvent3(@Payload() event: ILogEvent<IERC20TransferEvent>, @Ctx() ctx: ILogContext): Promise<void> {
     return this.testEthService.logEvent(event, ctx);
   }
 
@@ -162,7 +162,7 @@ class TestEthController {
     contractType: ContractType.ERC721_TOKEN,
     eventName: "Approval",
   })
-  public logEvent4(@Payload() event: ILogEvent<IERC721ApprovalEvent>, @Ctx() ctx: Log): Promise<void> {
+  public logEvent4(@Payload() event: ILogEvent<IERC721ApprovalEvent>, @Ctx() ctx: ILogContext): Promise<void> {
     return this.testEthService.logEvent(event, ctx);
   }
 
@@ -170,7 +170,7 @@ class TestEthController {
     contractType: ContractType.ERC721_TOKEN,
     eventName: "Transfer",
   })
-  public logEvent5(@Payload() event: ILogEvent<IERC721TransferEvent>, @Ctx() ctx: Log): Promise<void> {
+  public logEvent5(@Payload() event: ILogEvent<IERC721TransferEvent>, @Ctx() ctx: ILogContext): Promise<void> {
     return this.testEthService.logEvent(event, ctx);
   }
 
@@ -178,7 +178,7 @@ class TestEthController {
     contractType: ContractType.EXCHANGE,
     eventName: "Swap",
   })
-  public logEvent6(@Payload() event: ILogEvent<IExchangeSwapEvent>, @Ctx() ctx: Log): Promise<void> {
+  public logEvent6(@Payload() event: ILogEvent<IExchangeSwapEvent>, @Ctx() ctx: ILogContext): Promise<void> {
     return this.testEthService.logEvent(event, ctx);
   }
 
@@ -186,7 +186,7 @@ class TestEthController {
     contractType: ContractType.EXCHANGE,
     eventName: "Swap",
   })
-  public logEvent7(@Payload() event: ILogEvent<IExchangeSwapEvent>, @Ctx() ctx: Log): Promise<void> {
+  public logEvent7(@Payload() event: ILogEvent<IExchangeSwapEvent>, @Ctx() ctx: ILogContext): Promise<void> {
     return this.testEthService.logEvent(event, ctx);
   }
 }

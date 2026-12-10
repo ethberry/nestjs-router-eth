@@ -20,6 +20,7 @@ import type {
   IBlockEvent,
   IContractOptions,
   IDiscoveredHandler,
+  ILogContext,
   ILogEvent,
   IEthRouterModuleOptions,
 } from "./interfaces/index.js";
@@ -30,7 +31,8 @@ const blockPattern = { eventName: BLOCK_EVENT };
 interface IRoutedEvent {
   pattern: Record<string, string>;
   description: ILogEvent;
-  log: unknown;
+  // a log handler gets the log, a block handler the block event
+  log: ILogContext | IBlockEvent;
 }
 
 @Injectable()
@@ -225,7 +227,7 @@ export class EthRouterService {
   protected async call(
     pattern: Record<string, string>,
     description: ILogEvent,
-    context?: any,
+    context: ILogContext | IBlockEvent,
   ): Promise<Observable<any>> {
     const route = transformPatternToRoute(pattern);
     const discoveredMethodsWithMeta = await this.getHandlerByPattern(route);
