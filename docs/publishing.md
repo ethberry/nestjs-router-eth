@@ -30,7 +30,7 @@ The 1.x and 2.x lines carry the Ethereum fixes of `main`, without `viemTransport
 ## What a published package contains
 
 - `dist/`, `README.md`, `package.json`, plus `CHANGELOG.md` / `LICENSE` where present. Nothing else.
-- The guard is the root `.npmignore`: `src`, `tsconfig*.json`, `vitest.config.*`, the local test logs (`cache`), `**/*.spec.*`, `**/*.test.*`, `**/*.stories.*`, `**/test-utils.*`, `**/__mocks__`, `.env*`, `AGENTS.md`, `CLAUDE.md`, `docs/`, `eslint.config.mjs` and dot-files, and the local dev-chain files (`besu`, `genesis.json`, `docker-compose.yml`, the node key `key`).
+- The guard is the root `.npmignore`: `src`, `tsconfig*.json`, `vitest.config.*`, `**/*.spec.*`, `**/*.test.*`, `**/*.stories.*`, `**/test-utils.*`, `**/__mocks__`, `.env*`, `AGENTS.md`, `CLAUDE.md`, `docs/`, `eslint.config.mjs` and dot-files, and the local dev-chain files (`besu`, `genesis.json`, `docker-compose.yml`, the node key `key`).
 - Check before a release: `npm pack --dry-run` in a package folder lists exactly what will ship.
 
 ## Dependencies and peers
