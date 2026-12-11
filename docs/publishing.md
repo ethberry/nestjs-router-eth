@@ -22,7 +22,7 @@ The 1.x and 2.x lines carry the Ethereum fixes of `main`, without `viemTransport
 
 ## Build
 
-- `npm run build` compiles with `tsc` into `dist/` (`prebuild` empties it). ESM: `"type": "module"`, `module`/`moduleResolution` `nodenext`, exports from `dist/index.js` with `.d.ts` and source maps.
+- `npm run build` compiles with `tsc` into `dist/` (`prebuild` empties it). ESM: `"type": "module"`, `module`/`moduleResolution` `nodenext`, exports from `dist/index.js` with `.d.ts` and source maps. A second entry `./providers` (`dist/providers/index.js`) holds the providers that read the env through `@nestjs/config`; that peer is optional (`peerDependenciesMeta`), and the main entry never imports it, so an app without `@nestjs/config` installs and runs the router.
 - Targets in use: es2022 (1). A package that must run in older engines is the exception, not the rule; es5 is not used (async ESM code needs ES2015+).
 - Tests, stories and test helpers are excluded from the build by the `exclude` list of each `tsconfig.json` (`*.spec.*`, `*.test.*`, `*.stories.*`, `test-utils.*`, `jest.setup.*`, `__mocks__`); tests type-check through `tsconfig.test.json` where a package has one. The `.npmignore` drops them again, so a leaked compiled spec would still not ship.
 - Not obfuscated: single-package repositories publish plain code (ADR 0001 in common-packages).
