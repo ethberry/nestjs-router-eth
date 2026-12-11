@@ -9,6 +9,9 @@ current ESM line for NestJS 12 is on `main`. `@ethberry/nestjs-viem` is the form
 $ npm i --save @ethberry/nestjs-router-eth@release-1
 ```
 
+Peers: `@nestjs/common`, `@nestjs/core`, `@nestjs/microservices`, `@nestjs/schedule`, `rxjs`, `viem`. `@nestjs/config`
+is an optional peer: only the `/providers` entry needs it.
+
 ### Code quality
 
 ```sh
@@ -19,8 +22,13 @@ npm t
 ### How to use:
 
 Import `EthRouterModule` (`EthRouterModule.register(options)` or `registerAsync`, options `IEthRouterModuleOptions`)
-and inject `EthRouterService`; the viem client is under the `ETH_CLIENT` token, the account under `ETH_ACCOUNT`. Check
-[eth-router.service.spec.ts](src/eth-router.service.spec.ts)
+and inject `EthRouterService`. The options name the node the router reads (`rpcUrl`, `chainId`) besides `fromBlock`,
+`latency`, `chunkSize`, `cron` and `debug`; the router builds its own client from them, so the main entry needs no
+`@nestjs/config`. Check [eth-router.service.spec.ts](src/eth-router.service.spec.ts)
+
+`@ethberry/nestjs-router-eth/providers` holds the app's own clients from the env through `ConfigService`:
+`chainProvider` (`CHAIN_PROVIDER`, from `RPC_URL`, `CHAIN_ID`), `ethClientProvider` (`ETH_CLIENT`) and
+`ethAccountProvider` (`ETH_ACCOUNT`, from `PRIVATE_KEY`). Each value is required: a missing one fails at start.
 
 The router never serializes logs or event args to JSON. They hold bigints: an app that logs or stores them as JSON
 patches `BigInt.prototype.toJSON` itself. A log that does not fit its entry's ABI is logged with its
