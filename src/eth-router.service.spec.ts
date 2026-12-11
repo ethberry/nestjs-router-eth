@@ -1,5 +1,4 @@
 import { Controller, Injectable, Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
 import { Test } from "@nestjs/testing";
 import { Ctx, EventPattern, Payload } from "@nestjs/microservices";
 import { CronExpression } from "@nestjs/schedule";
@@ -200,6 +199,8 @@ class TestEthController {
           cacheTime: 0,
         });
         return {
+          rpcUrl: requiredEnv("RPC_URL"),
+          chainId: Number(requiredEnv("CHAIN_ID")),
           // the test checks the routing, not the confirmations: one block, so it does not wait for a long latency
           latency: 1n,
           fromBlock: head,
@@ -223,12 +224,7 @@ describe("EthServer", function () {
 
   beforeEach(async function () {
     const module = await Test.createTestingModule({
-      imports: [
-        ConfigModule.forRoot({
-          envFilePath: `.env`,
-        }),
-        TestEthModule,
-      ],
+      imports: [TestEthModule],
     }).compile();
 
     testEthService = module.get<TestEthService>(TestEthService);
