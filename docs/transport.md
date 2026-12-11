@@ -1,9 +1,9 @@
 # Transport
 
-`ethTransport(url?)` is the HTTP transport of the package's clients: the public client (`ethClientProvider`,
-`ETH_CLIENT`) and the wallet client (`ethWalletProvider`, `ETH_WALLET`, sending as `ETH_ACCOUNT`). It is exported so an
-app builds any other client on the same transport. Without `url` it uses the
-chain's default RPC URL (`RPC_URL` in `chainProvider`).
+`ethTransport(url?)` is the HTTP transport of the package's clients: the router's own client (on `rpcUrl` of the module
+options) and the clients of the `/providers` entry (`ethClientProvider`, `ETH_CLIENT`; `ethWalletProvider`,
+`ETH_WALLET`, sending as `ETH_ACCOUNT`). It is exported so an app builds any other client on the same transport. Without
+`url` it uses the chain's default RPC URL (`createChain(rpcUrl, chainId)`).
 
 ## No `eth_fillTransaction`
 

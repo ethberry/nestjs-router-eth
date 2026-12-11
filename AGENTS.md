@@ -11,7 +11,7 @@ Level 1: no dependencies on other `@ethberry/*` runtime packages. Released befor
 - Base branch: `main`.
 - Install: `npm ci` (the lockfile is committed; it resolves the `@ethberry` dev packages from GitHub Packages, so an install needs a token with `read:packages`).
 - Build: `npm run build` (`tsc`). Test: `npm run test`. Lint: `npm run lint`.
-- The tests need the local nodes of `docker-compose.yml`: `besu` (`JSON_RPC_ADDR` for the test's own client, `RPC_URL` for the router's) and `tron` (TRE on 9190, `docs/tron.md`; a stopped one is recreated, never restarted: `docker compose up -d --force-recreate tron`).
+- The tests need the local nodes of `docker-compose.yml`: `besu` (`JSON_RPC_ADDR` for the test's own client, `RPC_URL` for the router's `rpcUrl` option and the `/providers` specs) and `tron` (TRE on 9190, `docs/tron.md`; a stopped one is recreated, never restarted: `docker compose up -d --force-recreate tron`).
 - Besu's host ports come from `BESU_HTTP_PORT`, `BESU_WS_PORT`, `BESU_GRAPHQL_PORT` and `BESU_P2P_PORT` (the usual ports when unset), so it runs next to another stand's Besu; then `JSON_RPC_ADDR` and `RPC_URL` name the same HTTP port in the shell, which wins over `.env`.
 - CI (`ci-test.yml`) on a PR: install, build, lint, test.
 - Release: `gh workflow run manual.yml --repo ethberry/nestjs-router-eth --ref main -f bump=minor|patch`. The workflow runs `npm version` and publishes to GitHub Packages and to npmjs (public).

@@ -5,9 +5,9 @@ router's viem client reads it like any EVM chain (`eth_blockNumber`, `eth_getLog
 
 ## Configuration
 
-- `RPC_URL`: the node's JSON-RPC, `<node>/jsonrpc`.
-- `CHAIN_ID`: what `eth_chainId` of that node answers. Test chains have ids above 2^31 (the local TRE's is new on every
-  start); the chain provider reads the id with `Number`, which holds them.
+- `rpcUrl` (module option): the node's JSON-RPC, `<node>/jsonrpc`.
+- `chainId` (module option): what `eth_chainId` of that node answers. Test chains have ids above 2^31 (the local TRE's
+  is new on every start); a JS number holds them.
 - `latency`: the blocks a Tron network needs to solidify a block (19 on mainnet); 0 on a local node that makes a block
   only on a transaction, or the head is never reached.
 - `chunkSize`: at most 5000, the node's `eth_getLogs` range limit.

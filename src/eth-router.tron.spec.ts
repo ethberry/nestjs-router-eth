@@ -1,5 +1,4 @@
 import { Controller, Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
 import { Test, TestingModule } from "@nestjs/testing";
 import { EventPattern, Payload } from "@nestjs/microservices";
 import { CronExpression, SchedulerRegistry } from "@nestjs/schedule";
@@ -21,6 +20,7 @@ import Erc20Contract from "./contracts/ERC20Ownable.json" with { type: "json" };
 // through the native API (`/wallet/*`): the node builds the transaction, the test signs its txID and broadcasts it.
 
 const TRE = "http://127.0.0.1:9190";
+const TRE_JSON_RPC = `${TRE}/jsonrpc`;
 const TRANSFER = "Transfer(address,address,uint256)";
 const TRC20 = "TRC20_TOKEN";
 
@@ -121,10 +121,10 @@ async function createModule(options: IEthRouterModuleOptions): Promise<TestingMo
   @Module({ imports: [EthRouterModule.register(options)], controllers: [TronController] })
   class TronModule {}
 
-  const moduleRef = await Test.createTestingModule({ imports: [ConfigModule.forRoot(), TronModule] })
+  const moduleRef = await Test.createTestingModule({ imports: [TronModule] })
     .overrideProvider(ETH_CLIENT)
     // the head straight from the node: viem's block-number cache would lag a node that makes a block per transaction
-    .useValue(createPublicClient({ transport: http(`${TRE}/jsonrpc`), cacheTime: 0 }))
+    .useValue(createPublicClient({ transport: http(TRE_JSON_RPC), cacheTime: 0 }))
     .compile();
   await moduleRef.init();
   for (const job of moduleRef.get(SchedulerRegistry).getCronJobs().values()) {
@@ -147,6 +147,9 @@ describe("EthRouterService on Tron", function () {
     const block = await mint(from, token, value);
     // no confirmations: the local node makes no block without a transaction
     const options: IEthRouterModuleOptions = {
+      rpcUrl: TRE_JSON_RPC,
+      // new on every start of the node
+      chainId: await createPublicClient({ transport: http(TRE_JSON_RPC) }).getChainId(),
       fromBlock: block,
       latency: 0n,
       debug: false,

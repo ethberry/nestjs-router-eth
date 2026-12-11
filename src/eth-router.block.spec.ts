@@ -1,5 +1,4 @@
 import { Controller, Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Ctx, EventPattern, Payload } from "@nestjs/microservices";
 import { CronExpression, SchedulerRegistry } from "@nestjs/schedule";
@@ -56,6 +55,9 @@ class RangeController {
 
 function moduleOptions(fromBlock: bigint, latency: bigint): IEthRouterModuleOptions {
   return {
+    // the client is a stub (overrideProvider below): the node is never asked
+    rpcUrl: "http://localhost:8545",
+    chainId: 10000,
     fromBlock,
     latency,
     debug: false,
@@ -89,7 +91,7 @@ async function createModule(
   controllers: Array<typeof RangeController> = [RangeController],
 ): Promise<TestingModule> {
   const moduleRef = await Test.createTestingModule({
-    imports: [ConfigModule.forRoot(), testModule(options, controllers)],
+    imports: [testModule(options, controllers)],
   })
     .overrideProvider(ETH_CLIENT)
     .useValue(client)
