@@ -203,6 +203,8 @@ class TestEthController {
           cacheTime: 0,
         });
         return {
+          rpcUrl: configService.getOrThrow<string>("RPC_URL"),
+          chainId: Number(configService.getOrThrow<string>("CHAIN_ID")),
           latency: BigInt(latency),
           fromBlock: head,
           debug: true,
@@ -228,12 +230,7 @@ describe("EthServer", function () {
 
   beforeEach(async function () {
     const module = await Test.createTestingModule({
-      imports: [
-        ConfigModule.forRoot({
-          envFilePath: `.env`,
-        }),
-        TestEthModule,
-      ],
+      imports: [TestEthModule],
     }).compile();
 
     testEthService = module.get<TestEthService>(TestEthService);

@@ -1,5 +1,4 @@
 import { Controller, Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
 import { EventPattern, Payload } from "@nestjs/microservices";
 import { CronExpression, SchedulerRegistry } from "@nestjs/schedule";
 import { Test, TestingModule } from "@nestjs/testing";
@@ -120,7 +119,7 @@ async function createModule(client: FlakyClient, options: IEthRouterModuleOption
   @Module({ imports: [EthRouterModule.register(options)], controllers: [CursorController] })
   class CursorModule {}
 
-  const moduleRef = await Test.createTestingModule({ imports: [ConfigModule.forRoot(), CursorModule] })
+  const moduleRef = await Test.createTestingModule({ imports: [CursorModule] })
     .overrideProvider(ETH_CLIENT)
     .useValue(client)
     .compile();
@@ -135,6 +134,8 @@ async function createModule(client: FlakyClient, options: IEthRouterModuleOption
 }
 
 const options = (fromBlock: bigint): IEthRouterModuleOptions => ({
+  rpcUrl: rpc,
+  chainId: chain.id,
   fromBlock,
   latency: 0n,
   debug: false,
