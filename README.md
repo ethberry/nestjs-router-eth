@@ -21,8 +21,10 @@ npm t
 
 ### How to use:
 
-Import `EthRouterModule` (`EthRouterModule.register(options)` or `registerAsync`, options `IEthRouterModuleOptions`)
-and inject `EthRouterService`. The options name the node the router reads (`rpcUrl`, `chainId`) besides `fromBlock`,
+Import `EthRouterModule.forRoot(options)` or `forRootAsync` (options `IEthRouterModuleOptions`) once, in the app's
+root module, and `EthRouterModule.forFeature()` in each module that injects `EthRouterService`. The app has one router
+(client, service, block listener, registry), however many modules import `forFeature()`; only the inner module that
+holds the options is global. The options name the node the router reads (`rpcUrl`, `chainId`) besides `fromBlock`,
 `latency`, `chunkSize`, `cron` and `debug`; the router builds its own client from them, so the main entry needs no
 `@nestjs/config`. Check [eth-router.service.spec.ts](src/eth-router.service.spec.ts)
 
