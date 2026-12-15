@@ -66,7 +66,7 @@ function moduleOptions(fromBlock: bigint, latency: bigint): IEthRouterModuleOpti
 
 function testModule(options: IEthRouterModuleOptions, controllers: Array<typeof RangeController>) {
   @Module({
-    imports: [EthRouterModule.register(options)],
+    imports: [EthRouterModule.forRoot(options)],
     controllers,
   })
   class TestEthModule {}
