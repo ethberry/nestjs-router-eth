@@ -191,7 +191,7 @@ class TestEthController {
 
 @Module({
   imports: [
-    EthRouterModule.registerAsync({
+    EthRouterModule.forRootAsync({
       // the cursor starts at the head when the test starts: the contracts are deployed after it, and the chain of a
       // long-running local node is too long to read from block 0 within the test
       useFactory: async (): Promise<IEthRouterModuleOptions> => {
