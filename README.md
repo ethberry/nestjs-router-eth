@@ -18,7 +18,8 @@ This is the 2.x line: ESM on NestJS 12, Ethereum only (no Cosmos EVM transport).
 
 `@ethberry/nestjs-router-eth` (no `@nestjs/config`):
 
-- `EthRouterModule` (`register` / `registerAsync` with `IEthRouterModuleOptions`), `EthRouterService`.
+- `EthRouterModule`: `forRoot` / `forRootAsync` (with `IEthRouterModuleOptions`) once, in the app's root module; `forFeature()` in each module that injects `EthRouterService`. The app has one router (client, service, block listener, registry), however many modules import `forFeature()`. No module of the package is global except the inner one that holds the options.
+- `EthRouterService`.
 - `EthRouterService`: `updateRegistry(contract)`, `getRegistry()`, `getPastEvents(registry, fromBlock, toBlock, chunkSize?)`, `getLastBlock()`, `getLastProcessedBlock()`, `listen()` (one cycle; the cron calls it).
 - `createChain(rpcUrl, chainId)`, `BLOCK_EVENT`, `waitForConfirmation`, `delay`; tokens `ETH_CLIENT`, `ETH_ACCOUNT`.
 - Types: `IContractOptions`, `ILogEvent`, `IBlockEvent`, `IEthRouterModuleOptions`.
@@ -37,9 +38,10 @@ patches `BigInt.prototype.toJSON` itself.
 ## Example
 
 ```ts
+// once, in the app's root module
 @Module({
   imports: [
-    EthRouterModule.registerAsync({
+    EthRouterModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -51,8 +53,16 @@ patches `BigInt.prototype.toJSON` itself.
         debug: false,
       }),
     }),
+    TokenModule,
   ],
+})
+export class AppModule {}
+
+// in each module that injects EthRouterService
+@Module({
+  imports: [EthRouterModule.forFeature()],
   controllers: [TokenController],
+  providers: [TokenService],
 })
 export class TokenModule {}
 
