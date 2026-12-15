@@ -16,7 +16,8 @@ npm i --save @ethberry/nestjs-router-eth
 
 `@ethberry/nestjs-router-eth` (no `@nestjs/config`):
 
-- `EthRouterModule` (`register` / `registerAsync` with `IEthRouterModuleOptions`), `EthRouterService`.
+- `EthRouterModule`: `forRoot` / `forRootAsync` (with `IEthRouterModuleOptions`) once, in the app's root module; `forFeature()` in each module that injects `EthRouterService`. The app has one router (client, service, block listener, registry), however many modules import `forFeature()`. No module of the package is global except the inner one that holds the options.
+- `EthRouterService`.
 - `EthRouterService`: `updateRegistry(contract)`, `getRegistry()`, `getPastEvents(registry, fromBlock, toBlock, chunkSize?)`, `getLastBlock()`, `getLastProcessedBlock()`, `listen()` (one cycle; the cron calls it).
 - `ethTransport()`, `createChain(rpcUrl, chainId)`, `BLOCK_EVENT`, `waitForConfirmation`, `delay`; tokens `ETH_CLIENT`, `ETH_ACCOUNT`, `ETH_WALLET`.
 - Types: `IContractOptions`, `ILogEvent`, `ILogContext` (the context of a log handler, `@Ctx()`), `IBlockEvent`, `IEthRouterModuleOptions`.
@@ -35,9 +36,10 @@ patches `BigInt.prototype.toJSON` itself.
 ## Example
 
 ```ts
+// once, in the app's root module
 @Module({
   imports: [
-    EthRouterModule.registerAsync({
+    EthRouterModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -49,8 +51,16 @@ patches `BigInt.prototype.toJSON` itself.
         debug: false,
       }),
     }),
+    TokenModule,
   ],
+})
+export class AppModule {}
+
+// in each module that injects EthRouterService
+@Module({
+  imports: [EthRouterModule.forFeature()],
   controllers: [TokenController],
+  providers: [TokenService],
 })
 export class TokenModule {}
 

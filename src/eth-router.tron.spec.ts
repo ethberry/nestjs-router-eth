@@ -118,7 +118,7 @@ class TronController {
 }
 
 async function createModule(options: IEthRouterModuleOptions): Promise<TestingModule> {
-  @Module({ imports: [EthRouterModule.register(options)], controllers: [TronController] })
+  @Module({ imports: [EthRouterModule.forRoot(options)], controllers: [TronController] })
   class TronModule {}
 
   const moduleRef = await Test.createTestingModule({ imports: [TronModule] })
