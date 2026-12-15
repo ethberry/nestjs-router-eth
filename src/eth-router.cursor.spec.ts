@@ -116,7 +116,7 @@ async function mint(token: Hash, value: bigint): Promise<bigint> {
 }
 
 async function createModule(client: FlakyClient, options: IEthRouterModuleOptions): Promise<TestingModule> {
-  @Module({ imports: [EthRouterModule.register(options)], controllers: [CursorController] })
+  @Module({ imports: [EthRouterModule.forRoot(options)], controllers: [CursorController] })
   class CursorModule {}
 
   const moduleRef = await Test.createTestingModule({ imports: [CursorModule] })

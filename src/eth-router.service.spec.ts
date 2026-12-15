@@ -192,7 +192,7 @@ class TestEthController {
 
 @Module({
   imports: [
-    EthRouterModule.registerAsync({
+    EthRouterModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
       // the cursor starts at the head when the test starts: the contracts are deployed after it, and the chain of a
