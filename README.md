@@ -17,7 +17,6 @@ npm i --save @ethberry/nestjs-router-eth
 `@ethberry/nestjs-router-eth` (no `@nestjs/config`):
 
 - `EthRouterModule`: `forRoot` / `forRootAsync` (with `IEthRouterModuleOptions`) once, in the app's root module; `forFeature()` in each module that injects `EthRouterService`. The app has one router (client, service, block listener, registry), however many modules import `forFeature()`. No module of the package is global except the inner one that holds the options.
-- `EthRouterService`.
 - `EthRouterService`: `updateRegistry(contract)`, `getRegistry()`, `getPastEvents(registry, fromBlock, toBlock, chunkSize?)`, `getLastBlock()`, `getLastProcessedBlock()`, `listen()` (one cycle; the cron calls it).
 - `ethTransport()`, `createChain(rpcUrl, chainId)`, `BLOCK_EVENT`, `waitForConfirmation`, `delay`; tokens `ETH_CLIENT`, `ETH_ACCOUNT`, `ETH_WALLET`.
 - Types: `IContractOptions`, `ILogEvent`, `ILogContext` (the context of a log handler, `@Ctx()`), `IBlockEvent`, `IEthRouterModuleOptions`.
